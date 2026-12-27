@@ -18,8 +18,16 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
             if (!file_exists($composerPath)) { return false; }
             chdir($moduleDir);
             $output = []; $returnCode = 0;
-            exec('composer install --no-interaction --prefer-dist 2>&1', $output, $returnCode);
-            if ($returnCode !== 0) { error_log('KSF Module: composer install failed: ' . implode("\n", $output)); }
+            exec('composer install --no-dev --no-interaction --prefer-dist 2>&1', $output, $returnCode);
+            if ($returnCode !== 0) {
+                if (function_exists('hook_invoke_all')) {
+                    hook_invoke_all('ksf_log', [
+                        'module' => 'ksf_FA_HRM_PayrollCalc',
+                        'level' => 'error',
+                        'message' => 'KSF Module: composer install failed: ' . implode("\n", $output),
+                    ]);
+                }
+            }
             return file_exists($autoloadPath);
         }
     }
