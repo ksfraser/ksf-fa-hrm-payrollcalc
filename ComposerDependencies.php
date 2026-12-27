@@ -21,11 +21,12 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
             exec('composer install --no-dev --no-interaction --prefer-dist 2>&1', $output, $returnCode);
             if ($returnCode !== 0) {
                 if (function_exists('hook_invoke_all')) {
-                    hook_invoke_all('ksf_log', [
+                    $payload = [
                         'module' => 'ksf_FA_HRM_PayrollCalc',
                         'level' => 'error',
                         'message' => 'KSF Module: composer install failed: ' . implode("\n", $output),
-                    ]);
+                    ];
+                    hook_invoke_all('ksf_log', $payload);
                 }
             }
             return file_exists($autoloadPath);
